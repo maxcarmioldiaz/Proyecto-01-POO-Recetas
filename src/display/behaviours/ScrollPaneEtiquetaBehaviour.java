@@ -1,6 +1,9 @@
 package display.behaviours;
 
 import control.Controladora;
+import display.components.Colores;
+import display.components.Fuentes;
+import javax.swing.*;
 import display.dialogs.*;
 
 import java.awt.Window;
@@ -16,27 +19,28 @@ public class ScrollPaneEtiquetaBehaviour implements ScrollPaneBehaviour {
 
     @Override
     public List<String> getElementos() {
-        return c.getEtiquetas();
+        return c.verEtiquetas();
     }
 
     @Override
-    public List<String> getElementosReceta() {
+    public List<String> getElementosReceta() throws Exception {
         return c.getEtiquetasReceta();
     }
 
     @Override
     public void agregar(Window ventana) {
-        DialogCrear crear = new DialogCrear("etiqueta", ventana);
+        DialogCrear crear = new DialogCrearEtiqueta(Colores.AZUL_NAVY, Colores.BEIGE, Colores.ROJO_MAHOGANY, Fuentes.GENERAL, ventana);
         crear.setVisible(true);
     }
 
     @Override
-    public void agregarAReceta(String element) {
+    public boolean agregarAReceta(String element) throws Exception {
         c.agregarEtiquetaAReceta(element);
+        return true;
     }
 
     @Override
-    public void eliminarDeReceta(String element) {
+    public void eliminarDeReceta(String element) throws Exception {
         c.eliminarEtiquetaDeReceta(element);
     }
 

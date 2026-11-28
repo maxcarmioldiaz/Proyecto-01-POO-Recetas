@@ -20,7 +20,7 @@ public class CheckBoxScrollPane extends JPanel {
     private final ElementoBehaviour behaviour;
 
     public CheckBoxScrollPane(String titulo, ElementoBehaviour behaviour, Color BASE,
-            Color TEXTO, Font GENERAL, Font BOTONES) {
+                              Color TEXTO, Font GENERAL, Font BOTONES) {
         this.BASE = BASE;
         this.TEXTO = TEXTO;
         this.GENERAL = GENERAL;
@@ -110,7 +110,7 @@ public class CheckBoxScrollPane extends JPanel {
         return elementoSeleccionado != null;
     }
 
-    private void actualizarElementos() {
+    public void actualizarElementos() {
         List<String> elements = behaviour.getElementos();
 
         panel.removeAll();
@@ -130,9 +130,8 @@ public class CheckBoxScrollPane extends JPanel {
             checkBox.setSelected(behaviour.isDisponible(element));
 
             checkBox.addActionListener(e -> {
-                behaviour.cambiarDisponibilidad(
-                        element, checkBox.isSelected()
-                );
+                try { behaviour.cambiarDisponibilidad(element, checkBox.isSelected()); }
+                catch (Exception ex) { checkBox.setSelected(behaviour.isDisponible(element)); JOptionPane.showMessageDialog(this, ex.getMessage()); }
             });
 
             MouseAdapter seleccion = new MouseAdapter() {
@@ -174,8 +173,6 @@ public class CheckBoxScrollPane extends JPanel {
     }
 
 }
-
-
 
 /*
 Este checkboxscrollpane es un panel en el que se tiene el titulo del panel arriba

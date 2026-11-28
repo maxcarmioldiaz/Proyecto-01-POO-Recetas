@@ -74,7 +74,7 @@ public class ScrollPaneSelector extends JPanel {
         actualizarElementos();
     }
 
-    private void actualizarElementos() {
+    public void actualizarElementos() {
 
         List<String> elements = behaviour.getElementos();
 
@@ -102,9 +102,8 @@ public class ScrollPaneSelector extends JPanel {
 
                 checkBox.addActionListener(e -> {
 
-                    behaviour.cambiarDisponibilidad(
-                            element, checkBox.isSelected()
-                    );
+                    try { behaviour.cambiarDisponibilidad(element, checkBox.isSelected()); }
+                    catch (Exception ex) { checkBox.setSelected(behaviour.isDisponible(element)); JOptionPane.showMessageDialog(this, ex.getMessage()); }
                 });
 
                 fila.add(checkBox, BorderLayout.EAST);
@@ -117,7 +116,8 @@ public class ScrollPaneSelector extends JPanel {
 
                     if (SwingUtilities.isLeftMouseButton(e)) {
 
-                        behaviour.agregarAReceta(element);
+                        try { if (!behaviour.agregarAReceta(element)) return; }
+                        catch (Exception ex) { JOptionPane.showMessageDialog(ScrollPaneSelector.this, ex.getMessage()); return; }
 
                         Window ventana = SwingUtilities.getWindowAncestor(
                                 ScrollPaneSelector.this
