@@ -13,6 +13,7 @@ public class PanelNavegacion extends JPanel {
 
     private PanelCrearReceta panelCrearReceta;
     private PanelEditarReceta panelEditarReceta;
+    private final PanelVerReceta panelVerReceta;
 
     private String pantallaActual = "inicio";
 
@@ -23,18 +24,18 @@ public class PanelNavegacion extends JPanel {
         cardLayout = new CardLayout();
         setLayout(cardLayout);
 
-        add(new PanelInicio(
+        registrarPanel(new PanelInicio(
                 Colores.AZUL_NAVY,
                 Colores.BEIGE,
                 Colores.ROJO_MAHOGANY,
                 Fuentes.MENU
         ), "inicio");
 
-        add(new PanelQueCocinar(), "que_cocinar");
+        registrarPanel(new PanelQueCocinar(), "que_cocinar");
 
-        add(new PanelRecetas(), "recetas");
+        registrarPanel(new PanelRecetas(), "recetas");
 
-        add(new PanelUtensilios(
+        registrarPanel(new PanelUtensilios(
                 Colores.AZUL_NAVY,
                 Colores.BEIGE,
                 Colores.ROJO_MAHOGANY,
@@ -42,7 +43,7 @@ public class PanelNavegacion extends JPanel {
                 Fuentes.GENERAL_SMALL
         ), "utensilios");
 
-        add(new PanelIngredientes(
+        registrarPanel(new PanelIngredientes(
                 Colores.AZUL_NAVY,
                 Colores.BEIGE,
                 Colores.ROJO_MAHOGANY,
@@ -50,10 +51,32 @@ public class PanelNavegacion extends JPanel {
                 Fuentes.GENERAL_SMALL
         ), "ingredientes");
 
-        add(new PanelVerReceta(), "ver_receta");
+        panelVerReceta = new PanelVerReceta();
+        registrarPanel(panelVerReceta, "ver_receta");
+    }
+
+    private void registrarPanel(JPanel panel, String nombre) {
+        panel.setName(nombre);
+        add(panel, nombre);
+    }
+
+    private boolean existePantalla(String nombre) {
+        for (Component componente : getComponents()) {
+            if (nombre != null && nombre.equals(componente.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void setUpPanelNavegacion(String nombre) {
+
+        if (!existePantalla(nombre)) {
+            throw new IllegalArgumentException("Pantalla no registrada: " + nombre);
+        }
+        if ("ver_receta".equals(nombre) && panelVerReceta.getClientProperty("posReceta") == null) {
+            throw new IllegalStateException("Primero seleccione una receta.");
+        }
 
         if (!pantallaActual.equals(nombre)) {
 
@@ -70,6 +93,8 @@ public class PanelNavegacion extends JPanel {
 
                 remove(panelEditarReceta);
                 panelEditarReceta = null;
+            } else if (pantallaActual.equals("ver_receta")) {
+                panelVerReceta.putClientProperty("posReceta", null);
             }
         }
 
@@ -90,7 +115,7 @@ public class PanelNavegacion extends JPanel {
         try {
             panelCrearReceta = new PanelCrearReceta();
 
-            add(panelCrearReceta, "crear_receta");
+            registrarPanel(panelCrearReceta, "crear_receta");
 
             setUpPanelNavegacion("crear_receta");
 
@@ -117,7 +142,7 @@ public class PanelNavegacion extends JPanel {
         try {
             panelEditarReceta = new PanelEditarReceta();
 
-            add(panelEditarReceta, "editar_receta");
+            registrarPanel(panelEditarReceta, "editar_receta");
 
             setUpPanelNavegacion("editar_receta");
 
@@ -132,6 +157,13 @@ public class PanelNavegacion extends JPanel {
 
             throw ex;
         }
+    }
+
+    public void abrirVerReceta(Integer posReceta) throws Exception {
+        comprobarSinFormulario();
+        c.obtenerReceta(posReceta); // Comprueba que la posición exista.
+        panelVerReceta.putClientProperty("posReceta", posReceta);
+        setUpPanelNavegacion("ver_receta");
     }
 
     private void comprobarSinFormulario() {
