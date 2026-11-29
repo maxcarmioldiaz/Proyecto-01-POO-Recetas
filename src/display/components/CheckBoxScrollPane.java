@@ -20,7 +20,7 @@ public class CheckBoxScrollPane extends JPanel {
     private final ElementoBehaviour behaviour;
 
     public CheckBoxScrollPane(String titulo, ElementoBehaviour behaviour, Color BASE,
-            Color TEXTO, Font GENERAL, Font BOTONES) {
+                              Color TEXTO, Font GENERAL, Font BOTONES) {
         this.BASE = BASE;
         this.TEXTO = TEXTO;
         this.GENERAL = GENERAL;
@@ -110,8 +110,9 @@ public class CheckBoxScrollPane extends JPanel {
         return elementoSeleccionado != null;
     }
 
-    private void actualizarElementos() {
-        List<String> elements = behaviour.getElementos();
+    public void actualizarElementos() {
+        List<String> elements = new java.util.ArrayList<>(behaviour.getElementos());
+        elements.sort(String.CASE_INSENSITIVE_ORDER);
 
         panel.removeAll();
 
@@ -130,15 +131,15 @@ public class CheckBoxScrollPane extends JPanel {
             checkBox.setSelected(behaviour.isDisponible(element));
 
             checkBox.addActionListener(e -> {
-                behaviour.cambiarDisponibilidad(
-                        element, checkBox.isSelected()
-                );
+                try { behaviour.cambiarDisponibilidad(element, checkBox.isSelected()); }
+                catch (Exception ex) { checkBox.setSelected(behaviour.isDisponible(element)); JOptionPane.showMessageDialog(this, ex.getMessage()); }
             });
 
             MouseAdapter seleccion = new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {
 
+                    if (!SwingUtilities.isLeftMouseButton(e)) return;
                     if (filaSeleccionada != null) {
                         filaSeleccionada.setBackground(BASE);
                     }
@@ -174,7 +175,6 @@ public class CheckBoxScrollPane extends JPanel {
     }
 
 }
-
 
 
 /*

@@ -77,9 +77,8 @@ public class ScrollPaneAndOptions extends JPanel {
 
             if (hayElementoSeleccionado()) {
 
-                this.behaviour.eliminarDeReceta(
-                        elementoSeleccionado
-                );
+                try { this.behaviour.eliminarDeReceta(elementoSeleccionado); }
+                catch (Exception ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); return; }
 
                 actualizarElementos();
             }
@@ -123,62 +122,65 @@ public class ScrollPaneAndOptions extends JPanel {
         return elementoSeleccionado != null;
     }
 
-    private void actualizarElementos() {
+    public void actualizarElementos() {
+        try {
 
-        List<String> elements = behaviour.getElementosReceta();
+            List<String> elements = behaviour.getElementosReceta();
 
-        panel.removeAll();
+            java.util.List<JPanel> filas = new java.util.ArrayList<>();
 
-        filaSeleccionada = null;
-        elementoSeleccionado = null;
+            for (String element : elements) {
 
-        for (String element : elements) {
+                JPanel fila = new JPanel(new BorderLayout());
 
-            JPanel fila = new JPanel(new BorderLayout());
+                fila.setBackground(BASE);
 
-            fila.setBackground(BASE);
+                JComponent contenido = behaviour.crearFila(element);
 
-            JComponent contenido = behaviour.crearFila(element);
+                MouseAdapter seleccion = new MouseAdapter() {
 
-            MouseAdapter seleccion = new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
 
-                @Override
-                public void mouseClicked(MouseEvent e) {
+                        if (SwingUtilities.isLeftMouseButton(e)) {
 
-                    if (SwingUtilities.isLeftMouseButton(e)) {
+                            if (filaSeleccionada != null) {
+                                filaSeleccionada.setBackground(BASE);
+                            }
 
-                        if (filaSeleccionada != null) {
-                            filaSeleccionada.setBackground(BASE);
+                            filaSeleccionada = fila;
+                            elementoSeleccionado = element;
+
+                            filaSeleccionada.setBackground(BASE.darker());
                         }
-
-                        filaSeleccionada = fila;
-                        elementoSeleccionado = element;
-
-                        filaSeleccionada.setBackground(BASE.darker());
                     }
-                }
-            };
+                };
 
-            fila.addMouseListener(seleccion);
+                fila.addMouseListener(seleccion);
 
-            configurarComponente(contenido, seleccion);
+                configurarComponente(contenido, seleccion);
 
-            fila.add(contenido, BorderLayout.CENTER);
+                fila.add(contenido, BorderLayout.CENTER);
 
-            fila.setPreferredSize(new Dimension(200, 35));
-            fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, 35));
+                fila.setPreferredSize(new Dimension(200, 35));
+                fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, 35));
 
-            fila.setAlignmentX(Component.LEFT_ALIGNMENT);
+                fila.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            fila.setBorder(
-                    BorderFactory.createMatteBorder(0, 0, 1, 0, TEXTO)
-            );
+                fila.setBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 0, TEXTO)
+                );
 
-            panel.add(fila);
-        }
+                filas.add(fila);
+            }
 
-        panel.revalidate();
-        panel.repaint();
+            panel.removeAll();
+            filaSeleccionada = null;
+            elementoSeleccionado = null;
+            for (JPanel fila : filas) panel.add(fila);
+            panel.revalidate();
+            panel.repaint();
+        } catch (Exception ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); }
     }
 
     private void configurarComponente(Component componente,

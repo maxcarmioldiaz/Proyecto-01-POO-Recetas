@@ -9,7 +9,7 @@ public interface ElementoBehaviour {
 
         boolean isDisponible(String element);
 
-        void cambiarDisponibilidad(String element, boolean disponible);
+        void cambiarDisponibilidad(String element, boolean disponible) throws Exception;
 
         void agregar(Window ventana);
 

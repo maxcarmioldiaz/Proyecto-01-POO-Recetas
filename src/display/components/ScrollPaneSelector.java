@@ -74,9 +74,10 @@ public class ScrollPaneSelector extends JPanel {
         actualizarElementos();
     }
 
-    private void actualizarElementos() {
+    public void actualizarElementos() {
 
-        List<String> elements = behaviour.getElementos();
+        List<String> elements = new java.util.ArrayList<>(behaviour.getElementos());
+        elements.sort(String.CASE_INSENSITIVE_ORDER);
 
         panel.removeAll();
 
@@ -102,9 +103,8 @@ public class ScrollPaneSelector extends JPanel {
 
                 checkBox.addActionListener(e -> {
 
-                    behaviour.cambiarDisponibilidad(
-                            element, checkBox.isSelected()
-                    );
+                    try { behaviour.cambiarDisponibilidad(element, checkBox.isSelected()); }
+                    catch (Exception ex) { checkBox.setSelected(behaviour.isDisponible(element)); JOptionPane.showMessageDialog(this, ex.getMessage()); }
                 });
 
                 fila.add(checkBox, BorderLayout.EAST);
@@ -117,7 +117,8 @@ public class ScrollPaneSelector extends JPanel {
 
                     if (SwingUtilities.isLeftMouseButton(e)) {
 
-                        behaviour.agregarAReceta(element);
+                        try { if (!behaviour.agregarAReceta(element)) return; }
+                        catch (Exception ex) { JOptionPane.showMessageDialog(ScrollPaneSelector.this, ex.getMessage()); return; }
 
                         Window ventana = SwingUtilities.getWindowAncestor(
                                 ScrollPaneSelector.this
@@ -125,6 +126,8 @@ public class ScrollPaneSelector extends JPanel {
 
                         if (ventana instanceof JDialog) {
                             ventana.dispose();
+                        } else {
+                            actualizarElementos();
                         }
                     }
                 }
@@ -155,6 +158,7 @@ public class ScrollPaneSelector extends JPanel {
         panel.repaint();
     }
 }
+
 
 /*
 Para este caso se me ocurre hacer algo similar si no es que igual al

@@ -8,13 +8,13 @@ public interface ScrollPaneBehaviour {
 
     List<String> getElementos();
 
-    List<String> getElementosReceta();
+    List<String> getElementosReceta() throws Exception;
 
     void agregar(Window ventana);
 
-    void agregarAReceta(String element);
+    boolean agregarAReceta(String element) throws Exception;
 
-    void eliminarDeReceta(String element);
+    void eliminarDeReceta(String element) throws Exception;
 
     boolean tieneCheckBox();
 
@@ -22,11 +22,11 @@ public interface ScrollPaneBehaviour {
         throw new UnsupportedOperationException();
     }
 
-    default void cambiarDisponibilidad(String element, boolean disponible) {
+    default void cambiarDisponibilidad(String element, boolean disponible) throws Exception {
         throw new UnsupportedOperationException();
     }
 
-    default JComponent crearFila(String element) {
+    default JComponent crearFila(String element) throws Exception {
         return new JLabel(element);
     }
 }
