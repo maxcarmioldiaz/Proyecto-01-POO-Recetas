@@ -76,7 +76,8 @@ public class ScrollPaneSelector extends JPanel {
 
     public void actualizarElementos() {
 
-        List<String> elements = behaviour.getElementos();
+        List<String> elements = new java.util.ArrayList<>(behaviour.getElementos());
+        elements.sort(String.CASE_INSENSITIVE_ORDER);
 
         panel.removeAll();
 
@@ -125,6 +126,8 @@ public class ScrollPaneSelector extends JPanel {
 
                         if (ventana instanceof JDialog) {
                             ventana.dispose();
+                        } else {
+                            actualizarElementos();
                         }
                     }
                 }
@@ -155,6 +158,7 @@ public class ScrollPaneSelector extends JPanel {
         panel.repaint();
     }
 }
+
 
 /*
 Para este caso se me ocurre hacer algo similar si no es que igual al

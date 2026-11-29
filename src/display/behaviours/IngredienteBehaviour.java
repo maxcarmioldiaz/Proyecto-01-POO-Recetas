@@ -28,7 +28,9 @@ public class IngredienteBehaviour implements ElementoBehaviour {
 
     @Override
     public void cambiarDisponibilidad(String element, boolean disponible) throws Exception {
-        c.ingredienteCambiarDisponibilidad(element, disponible);
+        int posicion = c.verIngredientes().indexOf(element);
+        if (posicion < 0) throw new Exception("El elemento ya no existe: " + element);
+        c.ingredienteCambiarDisponibilidad(posicion, disponible);
     }
 
     @Override

@@ -56,6 +56,8 @@ public class ScrollPaneUtensilioBehaviour implements ScrollPaneBehaviour {
 
     @Override
     public void cambiarDisponibilidad(String element, boolean disponible) throws Exception {
-        c.utensilioCambiarDisponibilidad(element, disponible);
+        int posicion = c.verUtensilios().indexOf(element);
+        if (posicion < 0) throw new Exception("El elemento ya no existe: " + element);
+        c.utensilioCambiarDisponibilidad(posicion, disponible);
     }
 }

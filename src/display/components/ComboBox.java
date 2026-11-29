@@ -1,21 +1,21 @@
 package display.components;
 
-import display.behaviours.ElementoBehaviour;
-
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-public class ComboBox extends JComboBox {
-
+public class ComboBox extends JComboBox<String> {
     public ComboBox(String criterio, Color BASE, List<String> elements,
                     Color TEXTO, Font GENERAL, Font BOTONES) {
-        for (String element : elements) {
-            this.addItem(element);
-        }
+        super(elements.toArray(new String[0]));
+        setBackground(BASE);
+        setForeground(TEXTO);
+        setFont(GENERAL);
+        setToolTipText(criterio);
+        getAccessibleContext().setAccessibleName(criterio);
+    }
 
-
-        String selectedElement = (String) this.getSelectedItem();
-
+    public String getElementoSeleccionado() {
+        return (String) getSelectedItem();
     }
 }

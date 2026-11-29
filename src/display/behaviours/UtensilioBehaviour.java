@@ -1,7 +1,6 @@
 package display.behaviours;
 
 import control.Controladora;
-import display.behaviours.ElementoBehaviour;
 import display.components.Colores;
 import display.components.Fuentes;
 import javax.swing.*;
@@ -30,7 +29,9 @@ public class UtensilioBehaviour implements ElementoBehaviour {
     @Override
     public void cambiarDisponibilidad(String element,
                                       boolean disponible) throws Exception {
-        c.utensilioCambiarDisponibilidad(element, disponible);
+        int posicion = c.verUtensilios().indexOf(element);
+        if (posicion < 0) throw new Exception("El elemento ya no existe: " + element);
+        c.utensilioCambiarDisponibilidad(posicion, disponible);
     }
 
     @Override

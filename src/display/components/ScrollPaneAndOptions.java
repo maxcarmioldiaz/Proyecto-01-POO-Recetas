@@ -127,10 +127,7 @@ public class ScrollPaneAndOptions extends JPanel {
 
             List<String> elements = behaviour.getElementosReceta();
 
-            panel.removeAll();
-
-            filaSeleccionada = null;
-            elementoSeleccionado = null;
+            java.util.List<JPanel> filas = new java.util.ArrayList<>();
 
             for (String element : elements) {
 
@@ -174,9 +171,13 @@ public class ScrollPaneAndOptions extends JPanel {
                         BorderFactory.createMatteBorder(0, 0, 1, 0, TEXTO)
                 );
 
-                panel.add(fila);
+                filas.add(fila);
             }
 
+            panel.removeAll();
+            filaSeleccionada = null;
+            elementoSeleccionado = null;
+            for (JPanel fila : filas) panel.add(fila);
             panel.revalidate();
             panel.repaint();
         } catch (Exception ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); }

@@ -1,12 +1,11 @@
 package display.behaviours;
 
 import control.Controladora;
+import display.behaviours.ScrollPaneBehaviour;
 import display.components.Colores;
 import display.components.Fuentes;
 import javax.swing.*;
 import display.dialogs.*;
-
-import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
@@ -59,7 +58,9 @@ public class ScrollPaneIngredienteBehaviour implements ScrollPaneBehaviour {
 
     @Override
     public void cambiarDisponibilidad(String element, boolean disponible) throws Exception {
-        c.ingredienteCambiarDisponibilidad(element, disponible);
+        int posicion = c.verIngredientes().indexOf(element);
+        if (posicion < 0) throw new Exception("El elemento ya no existe: " + element);
+        c.ingredienteCambiarDisponibilidad(posicion, disponible);
     }
 
     @Override

@@ -111,7 +111,8 @@ public class CheckBoxScrollPane extends JPanel {
     }
 
     public void actualizarElementos() {
-        List<String> elements = behaviour.getElementos();
+        List<String> elements = new java.util.ArrayList<>(behaviour.getElementos());
+        elements.sort(String.CASE_INSENSITIVE_ORDER);
 
         panel.removeAll();
 
@@ -138,6 +139,7 @@ public class CheckBoxScrollPane extends JPanel {
                 @Override
                 public void mouseClicked(MouseEvent e) {
 
+                    if (!SwingUtilities.isLeftMouseButton(e)) return;
                     if (filaSeleccionada != null) {
                         filaSeleccionada.setBackground(BASE);
                     }
@@ -173,6 +175,7 @@ public class CheckBoxScrollPane extends JPanel {
     }
 
 }
+
 
 /*
 Este checkboxscrollpane es un panel en el que se tiene el titulo del panel arriba
