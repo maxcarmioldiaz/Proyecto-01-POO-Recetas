@@ -43,7 +43,7 @@ public class PanelImagenes extends JPanel {
         });
         actualizar();
     }
-    private void actualizar() {
+    public void actualizar() {
         try { java.util.List<String> fotos = c.getImagenesReceta(); modelo.clear(); fotos.forEach(modelo::addElement); }
         catch (Exception ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); }
     }
