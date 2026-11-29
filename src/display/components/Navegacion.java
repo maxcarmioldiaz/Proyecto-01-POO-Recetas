@@ -31,6 +31,11 @@ public final class Navegacion {
         contenido.abrirEditarReceta(posReceta);
     }
 
+    public static void abrirVerReceta(JPanel origen, Integer posReceta)
+            throws Exception {
+        obtenerPanelNavegacion(origen).abrirVerReceta(posReceta);
+    }
+
     private static PanelNavegacion obtenerPanelNavegacion(
             JPanel origen) {
 

@@ -16,7 +16,7 @@ public final class Fuentes {
 
     public static void crearFuentes() {
         Font base = new Font(Font.SANS_SERIF, Font.PLAIN, 16);
-        try (InputStream recurso = Fuentes.class.getResourceAsStream("/fonts/Montserrat-Regular.ttf")) {
+        try (InputStream recurso = Fuentes.class.getResourceAsStream("/fonts/Montserrat/static/Montserrat-Regular.ttf")) {
             if (recurso != null) base = Font.createFont(Font.TRUETYPE_FONT, recurso);
         } catch (IOException | FontFormatException ex) {
             System.err.println("No se pudo cargar Montserrat: " + ex.getMessage());

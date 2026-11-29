@@ -3,6 +3,7 @@ package display.components;
 import javax.swing.*;
 import java.awt.*;
 import display.behaviours.ElementoBehaviour;
+import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
@@ -99,7 +100,12 @@ public class CheckBoxScrollPane extends JPanel {
 
         add(botones, BorderLayout.SOUTH);
 
-
+        // Un panel permanente puede volver a mostrarse con datos modificados.
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                actualizarElementos();
+            }
+        });
     }
 
     public String getElementoSeleccionado() {
@@ -175,6 +181,7 @@ public class CheckBoxScrollPane extends JPanel {
     }
 
 }
+
 
 
 /*
