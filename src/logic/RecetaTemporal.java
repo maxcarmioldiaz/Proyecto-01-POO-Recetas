@@ -2,6 +2,7 @@ package logic;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 // Borrador de una receta: no valida nada. Las validaciones se hacen en la controladora
 // cuando se confirma, para crear una Receta nueva o modificar una existente.
@@ -13,6 +14,8 @@ public class RecetaTemporal {
     private Dificultad dificultad;
     private List<IngredienteContado> ingredientes;
     private List<Utensilio> utensilios;
+    private List<Etiqueta> etiquetas;
+    private List<String> imagenes;
 
     // Borrador vacío para crear una receta nueva
     public RecetaTemporal() {
@@ -20,6 +23,8 @@ public class RecetaTemporal {
         this.descripcion = "";
         this.ingredientes = new ArrayList<>();
         this.utensilios = new ArrayList<>();
+        this.etiquetas = new ArrayList<>();
+        this.imagenes = new ArrayList<>();
     }
 
     // Borrador con copia de los datos de una receta existente (la receta original no se modifica)
@@ -37,6 +42,10 @@ public class RecetaTemporal {
         for (Utensilio utensilio : receta.getUtensilios()) {
             this.utensilios.add(new Utensilio(utensilio.getNombre()));
         }
+        this.etiquetas = new ArrayList<>();
+        for (Etiqueta etiqueta : receta.getEtiquetas())
+            this.etiquetas.add(new Etiqueta(etiqueta.getNombre()));
+        this.imagenes = new ArrayList<>(receta.getImagenes());
     }
 
     public String getNombre() {
@@ -94,6 +103,23 @@ public class RecetaTemporal {
     public void setUtensilios(List<Utensilio> utensilios) {
         this.utensilios = utensilios == null ? new ArrayList<>() : new ArrayList<>(utensilios);
     }
+
+    public List<Etiqueta> getEtiquetas() {
+        return etiquetas;
+    }
+
+    public void setEtiquetas(List<Etiqueta> etiquetas) {
+        this.etiquetas = etiquetas == null ? new ArrayList<>() : new ArrayList<>(etiquetas);
+    }
+
+    public List<String> getImagenes() {
+        return imagenes;
+    }
+
+    public void setImagenes(List<String> imagenes) {
+        this.imagenes = imagenes == null ? new ArrayList<>() : new ArrayList<>(imagenes);
+    }
+
 }
 //          Mami, 'tán diciendo que el mundo se va a acabar
 //          Me tiene' loquito, ¿cuándo es que te va' a trepar encima?
