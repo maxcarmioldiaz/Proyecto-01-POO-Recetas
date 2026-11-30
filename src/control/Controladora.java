@@ -1,5 +1,14 @@
 package control;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -15,7 +24,8 @@ import logic.Receta;
 import logic.RecetaTemporal;
 import logic.Utensilio;
 
-public class Controladora {
+public class Controladora implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static Controladora instance = null;
     private static final String CANTIDAD_POR_DEFECTO = "Al gusto";
     private Map<String, Ingrediente> ingredientesUsuario;
@@ -23,9 +33,9 @@ public class Controladora {
     private Map<String, Receta> recetas;
     private Map<String, Etiqueta> etiquetas;
     // Borrador sobre el que operan los métodos sin posición (verReceta, getIngredientesReceta, etc.)
-    private RecetaTemporal recetaTemporal;
+    private transient RecetaTemporal recetaTemporal;
     // Receta que se está modificando con el borrador (null si el borrador es para crear una receta nueva)
-    private Receta recetaEnEdicion;
+    private transient Receta recetaEnEdicion;
 
     private Controladora() {
         ingredientesUsuario = new LinkedHashMap<>();
@@ -84,6 +94,75 @@ public class Controladora {
         return origen == null ? new ArrayList<>() : new ArrayList<>(origen);
     }
 
+    // IngredienteContado ahora contiene un Ingrediente: el nombre se obtiene a través de él
+    private String nombreIngrediente(IngredienteContado ingredienteContado) {
+        return ingredienteContado.getIngrediente().getNombre();
+    }
+
+    private Ingrediente buscarIngredienteCatalogo(String nombre) throws Exception {
+        Ingrediente ingrediente = ingredientesUsuario.get(normalizar(nombre));
+        if (ingrediente == null) {
+            throw new Exception("El ingrediente no existe en el catálogo.");
+        }
+        return ingrediente;
+    }
+
+    private Utensilio buscarUtensilioCatalogo(String nombre) throws Exception {
+        Utensilio utensilio = utensiliosUsuario.get(normalizar(nombre));
+        if (utensilio == null) {
+            throw new Exception("El utensilio no existe en el catálogo.");
+        }
+        return utensilio;
+    }
+
+    private Etiqueta buscarEtiquetaCatalogo(String nombre) throws Exception {
+        Etiqueta etiqueta = etiquetas.get(normalizar(nombre));
+        if (etiqueta == null) {
+            throw new Exception("La etiqueta no existe en el catálogo.");
+        }
+        return etiqueta;
+    }
+
+    // No se puede eliminar del catálogo un ingrediente que usa alguna receta o el borrador abierto
+    private void validarIngredienteSinUso(Ingrediente ingrediente) throws Exception {
+        String clave = normalizar(ingrediente.getNombre());
+        for (Receta receta : recetas.values()) {
+            for (IngredienteContado ingredienteContado : receta.getIngredientes()) {
+                if (normalizar(nombreIngrediente(ingredienteContado)).equals(clave)) {
+                    throw new Exception("No se puede eliminar el ingrediente porque se usa en la receta \""
+                            + receta.getNombre() + "\".");
+                }
+            }
+        }
+        if (recetaTemporal != null) {
+            for (IngredienteContado ingredienteContado : recetaTemporal.getIngredientes()) {
+                if (normalizar(nombreIngrediente(ingredienteContado)).equals(clave)) {
+                    throw new Exception("No se puede eliminar el ingrediente porque se usa en la receta que se está editando.");
+                }
+            }
+        }
+    }
+
+    // No se puede eliminar del catálogo un utensilio que usa alguna receta o el borrador abierto
+    private void validarUtensilioSinUso(Utensilio utensilio) throws Exception {
+        String clave = normalizar(utensilio.getNombre());
+        for (Receta receta : recetas.values()) {
+            for (Utensilio usado : receta.getUtensilios()) {
+                if (normalizar(usado.getNombre()).equals(clave)) {
+                    throw new Exception("No se puede eliminar el utensilio porque se usa en la receta \""
+                            + receta.getNombre() + "\".");
+                }
+            }
+        }
+        if (recetaTemporal != null) {
+            for (Utensilio usado : recetaTemporal.getUtensilios()) {
+                if (normalizar(usado.getNombre()).equals(clave)) {
+                    throw new Exception("No se puede eliminar el utensilio porque se usa en la receta que se está editando.");
+                }
+            }
+        }
+    }
+
     private void validarSinRepetidos(List<String> nombres, String elementos) throws Exception {
         Set<String> vistos = new HashSet<>();
         for (String nombre : nombres) {
@@ -97,8 +176,8 @@ public class Controladora {
                                     List<IngredienteContado> ingredientes, List<Utensilio> utensilios,
                                     String descripcion, List<Etiqueta> etiquetasReceta) throws Exception {
         validarNombre(nombre, "de la receta");
-        if (duracion == null || duracion <= 0) {
-            throw new Exception("La duración debe ser mayor que cero.");
+        if (duracion == null || duracion.isNaN() || duracion.isInfinite() || duracion <= 0) {
+            throw new Exception("La duración debe ser un número válido mayor que cero.");
         }
         if (dificultad == null) {
             throw new Exception("La dificultad no puede ser nula.");
@@ -111,10 +190,10 @@ public class Controladora {
         }
         List<String> nombresIngredientes = new ArrayList<>();
         for (IngredienteContado ingrediente : ingredientes) {
-            if (ingrediente == null) {
+            if (ingrediente == null || ingrediente.getIngrediente() == null) {
                 throw new Exception("La receta contiene un ingrediente nulo.");
             }
-            nombresIngredientes.add(ingrediente.getNombre());
+            nombresIngredientes.add(nombreIngrediente(ingrediente));
         }
         validarSinRepetidos(nombresIngredientes, "ingredientes");
         if (utensilios == null || utensilios.isEmpty()) {
@@ -203,15 +282,21 @@ public class Controladora {
         return resultado;
     }
 
-    public Boolean addIngrediente(String nombre) throws Exception {
+    // Registra el ingrediente como NO disponible (como en la clase Ingrediente)
+    public void agregarIngrediente(String nombre) throws Exception {
         validarNombre(nombre, "del ingrediente");
         String clave = normalizar(nombre);
         if (ingredientesUsuario.containsKey(clave)) {
             throw new Exception("Ya existe un ingrediente con ese nombre.");
         }
         Ingrediente ingrediente = new Ingrediente(nombre.trim());
-        ingrediente.setDisponible(true);
+        ingrediente.setDisponible(false);
         ingredientesUsuario.put(clave, ingrediente);
+    }
+
+    // Igual que agregarIngrediente: el ingrediente queda registrado como NO disponible
+    public Boolean addIngrediente(String nombre) throws Exception {
+        agregarIngrediente(nombre);
         return true;
     }
 
@@ -230,6 +315,7 @@ public class Controladora {
 
     public Boolean deleteIngrediente(Integer posIngrediente) throws Exception {
         Ingrediente ingrediente = obtenerIngrediente(posIngrediente);
+        validarIngredienteSinUso(ingrediente);
         ingredientesUsuario.values().remove(ingrediente);
         return true;
     }
@@ -297,6 +383,7 @@ public class Controladora {
 
     public Boolean deleteUtensilio(Integer posUtensilio) throws Exception {
         Utensilio utensilio = obtenerUtensilio(posUtensilio);
+        validarUtensilioSinUso(utensilio);
         utensiliosUsuario.values().remove(utensilio);
         return true;
     }
@@ -358,12 +445,12 @@ public class Controladora {
 
     // Valida el borrador y, si es correcto, crea la receta nueva o modifica la existente.
     // Si algún dato no es válido lanza la excepción y no se toca nada (el borrador sigue abierto).
-    // Las etiquetas e imágenes no pasan por el borrador: se manejan con addEtiquetaReceta/addImagenReceta.
+    // El borrador incluye ingredientes, utensilios, etiquetas e imágenes. Todo se valida antes de modificar.
     public void confirmarRecetaTemporal() throws Exception {
         RecetaTemporal borrador = obtenerRecetaTemporal();
         validarDatosReceta(borrador.getNombre(), borrador.getDuracion(), borrador.getDificultad(),
                 borrador.getPorciones(), borrador.getIngredientes(), borrador.getUtensilios(),
-                borrador.getDescripcion(), null);
+                borrador.getDescripcion(), borrador.getEtiquetas());
         String claveNueva = normalizar(borrador.getNombre());
         Receta existente = recetas.get(claveNueva);
         if (existente != null && existente != recetaEnEdicion) {
@@ -372,7 +459,8 @@ public class Controladora {
         if (recetaEnEdicion == null) {
             Receta nueva = new Receta(copiar(borrador.getUtensilios()), borrador.getPorciones(),
                     borrador.getNombre().trim(), copiar(borrador.getIngredientes()), borrador.getDuracion(),
-                    borrador.getDificultad(), borrador.getDescripcion(), new ArrayList<>(), new ArrayList<>());
+                    borrador.getDificultad(), borrador.getDescripcion(), copiar(borrador.getImagenes()),
+                    resolverEtiquetas(borrador.getEtiquetas()));
             recetas.put(claveNueva, nueva);
         } else {
             recetaEnEdicion.setNombre(borrador.getNombre().trim());
@@ -382,6 +470,8 @@ public class Controladora {
             recetaEnEdicion.setIngredientes(copiar(borrador.getIngredientes()));
             recetaEnEdicion.setUtensilios(copiar(borrador.getUtensilios()));
             recetaEnEdicion.setDescripcion(borrador.getDescripcion());
+            recetaEnEdicion.setEtiquetas(resolverEtiquetas(borrador.getEtiquetas()));
+            recetaEnEdicion.setImagenes(copiar(borrador.getImagenes()));
             recetas = reemplazarClave(recetas, recetaEnEdicion, claveNueva);
         }
         cancelarRecetaTemporal();
@@ -465,7 +555,7 @@ public class Controladora {
         for (Receta receta : recetas.values()) {
             int faltantes = 0;
             for (IngredienteContado ingrediente : receta.getIngredientes()) {
-                if (!isIngredienteDisponible(ingrediente.getNombre())) {
+                if (!isIngredienteDisponible(nombreIngrediente(ingrediente))) {
                     faltantes++;
                 }
             }
@@ -481,7 +571,7 @@ public class Controladora {
     }
 
     public ArrayList<Pair<Receta, Integer>> filtrarPorDificultad(Dificultad criterio,
-            ArrayList<Pair<Receta, Integer>> lista) throws Exception {
+                                                                 ArrayList<Pair<Receta, Integer>> lista) throws Exception {
         validarListaFiltro(lista);
         if (criterio == null) {
             throw new Exception("La dificultad no puede ser nula.");
@@ -497,7 +587,7 @@ public class Controladora {
 
     // El criterio es la duración máxima permitida (en las mismas unidades que la duración de la receta)
     public ArrayList<Pair<Receta, Integer>> filtrarPorDuracion(Integer criterio,
-            ArrayList<Pair<Receta, Integer>> lista) throws Exception {
+                                                               ArrayList<Pair<Receta, Integer>> lista) throws Exception {
         validarListaFiltro(lista);
         if (criterio == null || criterio <= 0) {
             throw new Exception("La duración máxima debe ser mayor que cero.");
@@ -513,7 +603,7 @@ public class Controladora {
 
     // Conserva las recetas que tienen todas las etiquetas indicadas
     public ArrayList<Pair<Receta, Integer>> filtrarPorEtiqueta(ArrayList<Etiqueta> criterio,
-            ArrayList<Pair<Receta, Integer>> lista) throws Exception {
+                                                               ArrayList<Pair<Receta, Integer>> lista) throws Exception {
         validarListaFiltro(lista);
         if (criterio == null || criterio.isEmpty()) {
             throw new Exception("Debe indicar al menos una etiqueta.");
@@ -545,7 +635,7 @@ public class Controladora {
     public List<String> getIngredientesReceta() throws Exception {
         List<String> resultado = new ArrayList<>();
         for (IngredienteContado ingrediente : obtenerRecetaTemporal().getIngredientes()) {
-            resultado.add(ingrediente.getNombre());
+            resultado.add(nombreIngrediente(ingrediente));
         }
         return resultado;
     }
@@ -560,18 +650,20 @@ public class Controladora {
         if (cantidad == null || cantidad.trim().isEmpty()) {
             throw new Exception("La cantidad del ingrediente no puede estar vacía.");
         }
+        Ingrediente delCatalogo = buscarIngredienteCatalogo(element);
         for (IngredienteContado ingrediente : borrador.getIngredientes()) {
-            if (normalizar(ingrediente.getNombre()).equals(normalizar(element))) {
+            if (normalizar(nombreIngrediente(ingrediente)).equals(normalizar(element))) {
                 throw new Exception("La receta ya tiene ese ingrediente.");
             }
         }
-        borrador.getIngredientes().add(new IngredienteContado(element.trim(), cantidad.trim()));
+        // La asociación apunta al ingrediente del catálogo; la cantidad es propia de esta receta
+        borrador.getIngredientes().add(new IngredienteContado(delCatalogo, cantidad.trim()));
     }
 
     public void eliminarIngredienteDeReceta(String element) throws Exception {
         List<IngredienteContado> lista = obtenerRecetaTemporal().getIngredientes();
         for (int i = 0; i < lista.size(); i++) {
-            if (normalizar(lista.get(i).getNombre()).equals(normalizar(element))) {
+            if (normalizar(nombreIngrediente(lista.get(i))).equals(normalizar(element))) {
                 lista.remove(i);
                 return;
             }
@@ -581,7 +673,7 @@ public class Controladora {
 
     public String getCantidadIngredienteReceta(String element) throws Exception {
         for (IngredienteContado ingrediente : obtenerRecetaTemporal().getIngredientes()) {
-            if (normalizar(ingrediente.getNombre()).equals(normalizar(element))) {
+            if (normalizar(nombreIngrediente(ingrediente)).equals(normalizar(element))) {
                 return ingrediente.getCantidad();
             }
         }
@@ -603,12 +695,13 @@ public class Controladora {
     public void agregarUtensilioAReceta(String element) throws Exception {
         RecetaTemporal borrador = obtenerRecetaTemporal();
         validarNombre(element, "del utensilio");
+        Utensilio delCatalogo = buscarUtensilioCatalogo(element);
         for (Utensilio utensilio : borrador.getUtensilios()) {
             if (normalizar(utensilio.getNombre()).equals(normalizar(element))) {
                 throw new Exception("La receta ya tiene ese utensilio.");
             }
         }
-        borrador.getUtensilios().add(new Utensilio(element.trim()));
+        borrador.getUtensilios().add(delCatalogo);
     }
 
     public void eliminarUtensilioDeReceta(String element) throws Exception {
@@ -645,16 +738,38 @@ public class Controladora {
         etiquetas.put(clave, new Etiqueta(nombre.trim()));
     }
 
-    // Etiquetas de la receta que se está editando (vacía si el borrador es para una receta nueva)
+    // Etiquetas del borrador (sirve tanto al crear como al editar)
     public List<String> getEtiquetasReceta() throws Exception {
-        obtenerRecetaTemporal();
         List<String> resultado = new ArrayList<>();
-        if (recetaEnEdicion != null) {
-            for (Etiqueta etiqueta : recetaEnEdicion.getEtiquetas()) {
-                resultado.add(etiqueta.getNombre());
-            }
+        for (Etiqueta etiqueta : obtenerRecetaTemporal().getEtiquetas()) {
+            resultado.add(etiqueta.getNombre());
         }
         return resultado;
+    }
+
+    // Asocia al borrador una etiqueta que ya existe en el catálogo
+    public void agregarEtiquetaAReceta(String nombre) throws Exception {
+        RecetaTemporal borrador = obtenerRecetaTemporal();
+        validarNombre(nombre, "de la etiqueta");
+        Etiqueta delCatalogo = buscarEtiquetaCatalogo(nombre);
+        for (Etiqueta etiqueta : borrador.getEtiquetas()) {
+            if (normalizar(etiqueta.getNombre()).equals(normalizar(nombre))) {
+                throw new Exception("La receta ya tiene esa etiqueta.");
+            }
+        }
+        borrador.getEtiquetas().add(delCatalogo);
+    }
+
+    // Quita solo la asociación del borrador; la etiqueta sigue en el catálogo
+    public void eliminarEtiquetaDeReceta(String nombre) throws Exception {
+        List<Etiqueta> lista = obtenerRecetaTemporal().getEtiquetas();
+        for (int i = 0; i < lista.size(); i++) {
+            if (normalizar(lista.get(i).getNombre()).equals(normalizar(nombre))) {
+                lista.remove(i);
+                return;
+            }
+        }
+        throw new Exception("La receta no tiene esa etiqueta.");
     }
 
     public Boolean addEtiquetaReceta(Integer posReceta, Etiqueta etiqueta) throws Exception {
@@ -687,6 +802,30 @@ public class Controladora {
     // Imágenes de la receta
     // ------------------------------------------------------------------
 
+    // Rutas de las imágenes del borrador (copia; vacía si no hay)
+    public List<String> getImagenesReceta() throws Exception {
+        return new ArrayList<>(obtenerRecetaTemporal().getImagenes());
+    }
+
+    public void agregarImagenAReceta(String imagen) throws Exception {
+        RecetaTemporal borrador = obtenerRecetaTemporal();
+        if (imagen == null || imagen.trim().isEmpty()) {
+            throw new Exception("La ruta de la imagen no puede estar vacía.");
+        }
+        if (borrador.getImagenes().contains(imagen.trim())) {
+            throw new Exception("La receta ya tiene esa imagen.");
+        }
+        borrador.getImagenes().add(imagen.trim());
+    }
+
+    // Quita solo la ruta del borrador; no borra el archivo del disco
+    public void eliminarImagenDeReceta(String imagen) throws Exception {
+        RecetaTemporal borrador = obtenerRecetaTemporal();
+        if (imagen == null || !borrador.getImagenes().remove(imagen.trim())) {
+            throw new Exception("La receta no tiene esa imagen.");
+        }
+    }
+
     public Boolean addImagenReceta(Integer posReceta, String imagen) throws Exception {
         Receta receta = obtenerReceta(posReceta);
         if (imagen == null || imagen.trim().isEmpty()) {
@@ -708,5 +847,74 @@ public class Controladora {
         lista.remove(posImagen.intValue());
         receta.setImagenes(lista);
         return true;
+    }
+
+    // ------------------------------------------------------------------
+    // Persistencia
+    // ------------------------------------------------------------------
+
+    // Guarda catálogos, recetas y etiquetas. El borrador abierto (recetaTemporal) no se guarda.
+    public void guardarDatos(String rutaArchivo) throws Exception {
+        if (rutaArchivo == null || rutaArchivo.trim().isEmpty()) {
+            throw new Exception("La ruta del archivo no es válida.");
+        }
+
+        // Se escribe primero en un archivo temporal para no dañar el archivo existente si algo falla
+        File destino = new File(rutaArchivo);
+        File temporal = new File(rutaArchivo + ".tmp");
+
+        try (ObjectOutputStream salida = new ObjectOutputStream(
+                new FileOutputStream(temporal))) {
+
+            salida.writeObject(this);
+
+        } catch (IOException e) {
+            temporal.delete();
+            throw new Exception("No se pudieron guardar los datos.", e);
+        }
+
+        try {
+            Files.move(temporal.toPath(), destino.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            temporal.delete();
+            throw new Exception("No se pudieron guardar los datos.", e);
+        }
+    }
+
+    // Devuelve false si el archivo no existe (primera ejecución). Cualquier borrador abierto se descarta.
+    public boolean cargarDatos(String rutaArchivo) throws Exception {
+        if (rutaArchivo == null || rutaArchivo.trim().isEmpty()) {
+            throw new Exception("La ruta del archivo no es válida.");
+        }
+
+        File archivo = new File(rutaArchivo);
+
+        if (!archivo.exists()) {
+            return false;
+        }
+
+        try (ObjectInputStream entrada = new ObjectInputStream(
+                new FileInputStream(archivo))) {
+
+            Controladora datos = (Controladora) entrada.readObject();
+
+            if (datos == null || datos.ingredientesUsuario == null
+                    || datos.utensiliosUsuario == null || datos.recetas == null
+                    || datos.etiquetas == null) {
+                throw new Exception("El archivo contiene datos incompletos.");
+            }
+
+            ingredientesUsuario = datos.ingredientesUsuario;
+            utensiliosUsuario = datos.utensiliosUsuario;
+            recetas = datos.recetas;
+            etiquetas = datos.etiquetas;
+            recetaTemporal = null;
+            recetaEnEdicion = null;
+
+            return true;
+
+        } catch (IOException | ClassNotFoundException | ClassCastException e) {
+            throw new Exception("No se pudieron cargar los datos.", e);
+        }
     }
 }
