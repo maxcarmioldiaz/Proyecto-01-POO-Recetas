@@ -1,10 +1,13 @@
 package logic;
 
+import java.io.Serializable;
 import java.sql.SQLSyntaxErrorException;
 import java.util.List;
 import java.util.ArrayList;
 
-public class Receta {
+public class Receta implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nombre;
     private Double duracion;
     private Integer porciones;

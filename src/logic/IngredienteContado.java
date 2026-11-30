@@ -1,6 +1,10 @@
 package logic;
 
-public class IngredienteContado {
+import java.io.Serializable;
+
+public class IngredienteContado implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String cantidad;
     private Ingrediente ingrediente;
 
