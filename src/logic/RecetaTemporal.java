@@ -2,7 +2,6 @@ package logic;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReferenceArray;
 
 // Borrador de una receta: no valida nada. Las validaciones se hacen en la controladora
 // cuando se confirma, para crear una Receta nueva o modificar una existente.
@@ -27,7 +26,9 @@ public class RecetaTemporal {
         this.imagenes = new ArrayList<>();
     }
 
-    // Borrador con copia de los datos de una receta existente (la receta original no se modifica)
+    // Borrador con copia de los datos de una receta existente (la receta original no se modifica).
+    // Cada IngredienteContado se copia (la cantidad es independiente por receta), pero apunta al mismo
+    // Ingrediente del catálogo. Utensilios y etiquetas son elementos del catálogo y se comparten.
     public RecetaTemporal(Receta receta) throws Exception {
         this.nombre = receta.getNombre();
         this.duracion = receta.getDuracion();
@@ -36,15 +37,10 @@ public class RecetaTemporal {
         this.dificultad = receta.getDificultad();
         this.ingredientes = new ArrayList<>();
         for (IngredienteContado ingrediente : receta.getIngredientes()) {
-            this.ingredientes.add(new IngredienteContado(ingrediente.getNombre(), ingrediente.getCantidad()));
+            this.ingredientes.add(new IngredienteContado(ingrediente.getIngrediente(), ingrediente.getCantidad()));
         }
-        this.utensilios = new ArrayList<>();
-        for (Utensilio utensilio : receta.getUtensilios()) {
-            this.utensilios.add(new Utensilio(utensilio.getNombre()));
-        }
-        this.etiquetas = new ArrayList<>();
-        for (Etiqueta etiqueta : receta.getEtiquetas())
-            this.etiquetas.add(new Etiqueta(etiqueta.getNombre()));
+        this.utensilios = new ArrayList<>(receta.getUtensilios());
+        this.etiquetas = new ArrayList<>(receta.getEtiquetas());
         this.imagenes = new ArrayList<>(receta.getImagenes());
     }
 
@@ -121,6 +117,7 @@ public class RecetaTemporal {
     }
 
 }
+
 //          Mami, 'tán diciendo que el mundo se va a acabar
 //          Me tiene' loquito, ¿cuándo es que te va' a trepar encima?
 //          Calientita, pero te cambio el clima
@@ -130,7 +127,7 @@ public class RecetaTemporal {
 //          Baby, vamo a conectar, tú me gustas natural
 //          Con estrías y barriguita, baby, acabaíta de bañar, ey
 
-//           Apaga la lu-lu', Netflix y Hulu
+//          Apaga la lu-lu', Netflix y Hulu
 //          La serie nos ve a nosotro, el cuarto frío iglú-glú
 //          Te llevo a la moo-moon, ma, tú ere' mi bubu
 //          Asfixiao contigo, me hiciste un vudú
@@ -155,7 +152,3 @@ public class RecetaTemporal {
 //          Tú por allá, yo por acá, quizás, baby
 //          Nunca vamo a acabar
 //          El cuento de nunca acabar
-
-
-
-
