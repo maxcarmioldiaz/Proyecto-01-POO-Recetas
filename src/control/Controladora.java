@@ -56,8 +56,25 @@ public class Controladora implements Serializable {
     // ------------------------------------------------------------------
 
     // Las claves de los mapas ignoran mayúsculas y espacios en los extremos
-    private String normalizar(String texto) {
-        return texto == null ? "" : texto.trim().toLowerCase();
+       private String normalizar(String texto) {
+        if (texto == null) {
+            return "";
+        }
+
+        String resultado = texto.trim().toLowerCase();
+
+        resultado = resultado.replace("á", "a");
+        resultado = resultado.replace("é", "e");
+        resultado = resultado.replace("í", "i");
+        resultado = resultado.replace("ó", "o");
+        resultado = resultado.replace("ú", "u");
+        resultado = resultado.replace("ü", "u");
+
+        while (resultado.contains("  ")) {
+            resultado = resultado.replace("  ", " ");
+        }
+
+        return resultado;
     }
 
     private void validarNombre(String nombre, String entidad) throws Exception {
