@@ -4,6 +4,8 @@ import display.behaviours.IngredienteBehaviour;
 import display.components.CheckBoxScrollPane;
 import display.components.Navegacion;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import javax.swing.*;
 import java.awt.*;
 
@@ -45,7 +47,12 @@ public class PanelIngredientes extends JPanel {
         CheckBoxScrollPane tablaIngredientes = new CheckBoxScrollPane(
                 "Ingredientes Disponibles", new IngredienteBehaviour(), beige, rojo, font, fontPequena);
         tablaIngredientes.setBorder(BorderFactory.createLineBorder(rojo));
-
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                tablaIngredientes.actualizarElementos();
+            }
+        });
         add(seccionSuperior, BorderLayout.NORTH);
         add(tablaIngredientes, BorderLayout.CENTER);
     }
