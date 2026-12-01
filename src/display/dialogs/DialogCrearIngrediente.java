@@ -13,11 +13,6 @@ public class DialogCrearIngrediente extends DialogCrear {
     @Override
     protected void crear(String nombre) throws Exception {
         Controladora controladora = Controladora.getInstance();
-
-        // agregarIngrediente(String nombre)
-        // Recibe el nombre del ingrediente y retorna void. Lanza Exception con el mensaje para el usuario si el nombre
-        // esta vacio o si ya existe un ingrediente con ese nombre 
-        // Es para registrar el ingrediente como NO disponible en la alacena. 
         controladora.addIngrediente(nombre);
     }
 }
