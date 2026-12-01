@@ -1,6 +1,7 @@
 package display.panels;
 
-import javax.swing.*;
-
-public class PanelEditarReceta extends JPanel {
+public class PanelEditarReceta extends PanelCrearReceta {
+    public PanelEditarReceta() {
+        super(true);
+    }
 }
