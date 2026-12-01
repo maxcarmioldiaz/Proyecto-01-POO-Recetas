@@ -2,7 +2,7 @@ package display.dialogs;
 
 import control.Controladora;
 
-import java.awt.*;S
+import java.awt.*;
 
 public class DialogCrearIngrediente extends DialogCrear {
 
@@ -18,6 +18,6 @@ public class DialogCrearIngrediente extends DialogCrear {
         // Recibe el nombre del ingrediente y retorna void. Lanza Exception con el mensaje para el usuario si el nombre
         // esta vacio o si ya existe un ingrediente con ese nombre 
         // Es para registrar el ingrediente como NO disponible en la alacena. 
-        controladora.agregarIngrediente(nombre);
+        controladora.addIngrediente(nombre);
     }
 }S
