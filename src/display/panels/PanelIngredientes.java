@@ -22,9 +22,7 @@ public class PanelIngredientes extends JPanel {
         botonVolver.setForeground(rojo);
         botonVolver.setFocusPainted(false);
 
-        // setUpPanelNavegacion(String destino)
-        // Necesito que PanelInicio se registre en el CardLayout con el nombre "inicio"
-        // para que esta flecha regrese a la pantalla principal
+    
         botonVolver.addActionListener(e -> Navegacion.mostrar(this, "inicio"));
 
         JPanel contenedorVolver = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
