@@ -7,9 +7,8 @@ import java.awt.*;
 public class DialogCrearUtensilio extends DialogCrear {
 
     public DialogCrearUtensilio(Color azul, Color beige, Color rojo, Font font, Window propietario) {
-        super(azul, beige, rojo, font, "Agregar Utensilio", "Escriba el utensilio...", propietario);
+        super(azul, beige, rojo, font, "Agregar Utensilio", "Escriba el utensilio...", "/images/utensilios.jpg", propietario);
     }
-
     @Override
     protected void crear(String nombre) throws Exception {
         Controladora controladora = Controladora.getInstance();

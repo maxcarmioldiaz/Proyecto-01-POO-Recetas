@@ -7,7 +7,7 @@ public abstract class DialogCrear extends JDialog {
 
     private String nombreCreado;
 
-    public DialogCrear(Color azul, Color beige, Color rojo, Font font, String titulo, String textoAyuda, Window propietario) {
+    public DialogCrear(Color azul, Color beige, Color rojo, Font font, String titulo, String textoAyuda, String rutaImagen, Window propietario) {
         super(propietario, titulo, ModalityType.APPLICATION_MODAL);
 
         setSize(380, 420);
@@ -37,9 +37,15 @@ public abstract class DialogCrear extends JDialog {
         contenedorVolver.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
         contenedorVolver.add(botonVolver);
 
-        JPanel imagen = new JPanel();
-        imagen.setBackground(Color.WHITE);
-        imagen.setMaximumSize(new Dimension(120, 100));
+        JLabel imagen = new JLabel();
+        if (rutaImagen != null) {
+            java.net.URL ubicacionImagen = getClass().getResource(rutaImagen);
+            if (ubicacionImagen != null) {
+                ImageIcon icono = new ImageIcon(ubicacionImagen);
+                Image imagenEscalada = icono.getImage().getScaledInstance(150, 100, Image.SCALE_SMOOTH);
+                imagen.setIcon(new ImageIcon(imagenEscalada));
+            }
+        }
 
         JTextField campoNombre = new JTextField() {
             @Override

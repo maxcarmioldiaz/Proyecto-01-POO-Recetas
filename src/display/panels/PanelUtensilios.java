@@ -26,9 +26,13 @@ public class PanelUtensilios extends JPanel {
         contenedorVolver.setOpaque(false);
         contenedorVolver.add(botonVolver);
 
-        JPanel imagen = new JPanel();
-        imagen.setBackground(Color.WHITE);
-        imagen.setPreferredSize(new Dimension(160, 120));
+        JLabel imagen = new JLabel();
+        java.net.URL ubicacionImagen = getClass().getResource("/images/utensilios.jpg");
+        if (ubicacionImagen != null) {
+            ImageIcon icono = new ImageIcon(ubicacionImagen);
+            Image imagenEscalada = icono.getImage().getScaledInstance(180, 120, Image.SCALE_SMOOTH);
+            imagen.setIcon(new ImageIcon(imagenEscalada));
+        }
 
         JPanel contenedorImagen = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         contenedorImagen.setOpaque(false);

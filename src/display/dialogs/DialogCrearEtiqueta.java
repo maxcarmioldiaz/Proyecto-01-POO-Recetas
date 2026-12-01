@@ -7,7 +7,7 @@ import java.awt.*;
 public class DialogCrearEtiqueta extends DialogCrear {
 
     public DialogCrearEtiqueta(Color azul, Color beige, Color rojo, Font font, Window propietario) {
-        super(azul, beige, rojo, font, "Agregar Etiqueta", "Escriba la etiqueta...", propietario);
+        super(azul, beige, rojo, font, "Agregar Etiqueta", "Escriba la etiqueta...", null, propietario);
     }
 
     @Override
