@@ -20,4 +20,4 @@ public class DialogCrearIngrediente extends DialogCrear {
         // Es para registrar el ingrediente como NO disponible en la alacena. 
         controladora.addIngrediente(nombre);
     }
-}S
+}
