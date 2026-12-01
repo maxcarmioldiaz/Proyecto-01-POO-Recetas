@@ -23,6 +23,8 @@ import logic.Pair;
 import logic.Receta;
 import logic.RecetaTemporal;
 import logic.Utensilio;
+import java.text.Normalizer;
+import java.util.Locale;
 
 public class Controladora implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -57,7 +59,8 @@ public class Controladora implements Serializable {
 
     // Las claves de los mapas ignoran mayúsculas y espacios en los extremos
     private String normalizar(String texto) {
-        return texto == null ? "" : texto.trim().toLowerCase();
+        return texto == null ? "" : Normalizer.normalize(Normalizer.normalize(texto.trim().toLowerCase(Locale.ROOT),
+                Normalizer.Form.NFD).replaceAll("\\u0301", ""), Normalizer.Form.NFC);
     }
 
     private void validarNombre(String nombre, String entidad) throws Exception {
