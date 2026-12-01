@@ -8,7 +8,7 @@ public class Etiqueta implements Serializable {
     private String nombre;
 
     public Etiqueta(String nombre) throws Exception {
-        if (nombre.equals("") || nombre == null)
+        if (nombre == null || nombre.trim().isEmpty())
             throw new Exception("Nombre no puede estar vacio");
         this.nombre = nombre;
     }
@@ -18,7 +18,7 @@ public class Etiqueta implements Serializable {
     }
 
     public void setNombre(String nombre) throws Exception {
-        if (nombre.equals("") || nombre == null)
+        if (nombre == null || nombre.trim().isEmpty())
             throw new Exception("Nombre no puede estar vacio");
         this.nombre = nombre;
     }

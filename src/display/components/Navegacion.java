@@ -36,6 +36,10 @@ public final class Navegacion {
         obtenerPanelNavegacion(origen).abrirVerReceta(posReceta);
     }
 
+    public static void volverDesdeVerReceta(JPanel origen) {
+        obtenerPanelNavegacion(origen).volverDesdeVerReceta();
+    }
+
     private static PanelNavegacion obtenerPanelNavegacion(
             JPanel origen) {
 

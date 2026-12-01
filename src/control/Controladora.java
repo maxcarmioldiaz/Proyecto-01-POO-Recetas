@@ -56,25 +56,8 @@ public class Controladora implements Serializable {
     // ------------------------------------------------------------------
 
     // Las claves de los mapas ignoran mayúsculas y espacios en los extremos
-       private String normalizar(String texto) {
-        if (texto == null) {
-            return "";
-        }
-
-        String resultado = texto.trim().toLowerCase();
-
-        resultado = resultado.replace("á", "a");
-        resultado = resultado.replace("é", "e");
-        resultado = resultado.replace("í", "i");
-        resultado = resultado.replace("ó", "o");
-        resultado = resultado.replace("ú", "u");
-        resultado = resultado.replace("ü", "u");
-
-        while (resultado.contains("  ")) {
-            resultado = resultado.replace("  ", " ");
-        }
-
-        return resultado;
+    private String normalizar(String texto) {
+        return texto == null ? "" : texto.trim().toLowerCase();
     }
 
     private void validarNombre(String nombre, String entidad) throws Exception {
@@ -193,13 +176,13 @@ public class Controladora implements Serializable {
                                     List<IngredienteContado> ingredientes, List<Utensilio> utensilios,
                                     String descripcion, List<Etiqueta> etiquetasReceta) throws Exception {
         validarNombre(nombre, "de la receta");
-        if (duracion == null || duracion.isNaN() || duracion.isInfinite() || duracion <= 0) {
+        if (duracion != null && (!Double.isFinite(duracion) || duracion <= 0)) {
             throw new Exception("La duración debe ser un número válido mayor que cero.");
         }
         if (dificultad == null) {
             throw new Exception("La dificultad no puede ser nula.");
         }
-        if (porciones == null || porciones <= 0) {
+        if (porciones != null && porciones <= 0) {
             throw new Exception("Las porciones deben ser mayores que cero.");
         }
         if (ingredientes == null || ingredientes.isEmpty()) {
@@ -213,8 +196,8 @@ public class Controladora implements Serializable {
             nombresIngredientes.add(nombreIngrediente(ingrediente));
         }
         validarSinRepetidos(nombresIngredientes, "ingredientes");
-        if (utensilios == null || utensilios.isEmpty()) {
-            throw new Exception("La receta debe tener al menos un utensilio.");
+        if (utensilios == null) {
+            throw new Exception("La lista de utensilios no puede ser nula.");
         }
         List<String> nombresUtensilios = new ArrayList<>();
         for (Utensilio utensilio : utensilios) {
@@ -554,10 +537,32 @@ public class Controladora implements Serializable {
 
     public Boolean deleteReceta(Integer posReceta) throws Exception {
         Receta receta = obtenerReceta(posReceta);
+
+        List<Etiqueta> etiquetasEliminadas =
+                new ArrayList<>(receta.getEtiquetas());
+
         recetas.values().remove(receta);
+
+        Set<String> etiquetasEnUso = new HashSet<>();
+
+        for (Receta recetaExistente : recetas.values()) {
+            for (Etiqueta etiqueta : recetaExistente.getEtiquetas()) {
+                etiquetasEnUso.add(normalizar(etiqueta.getNombre()));
+            }
+        }
+
+        for (Etiqueta etiqueta : etiquetasEliminadas) {
+            String nombre = normalizar(etiqueta.getNombre());
+
+            if (!etiquetasEnUso.contains(nombre)) {
+                etiquetas.remove(nombre);
+            }
+        }
+
         if (receta == recetaEnEdicion) {
             cancelarRecetaTemporal();
         }
+
         return true;
     }
 
@@ -611,8 +616,34 @@ public class Controladora implements Serializable {
         }
         ArrayList<Pair<Receta, Integer>> resultado = new ArrayList<>();
         for (Pair<Receta, Integer> par : lista) {
-            if (par.getKey().getDuracion() <= criterio) {
+            Double horas = par.getKey().getDuracion();
+            if (horas != null && horas <= criterio) {
                 resultado.add(par);
+            }
+        }
+        return resultado;
+    }
+
+    // La duración de la receta se almacena en horas. El filtro usa minutos.
+    // 0: todas; 1: menos de 30; 2: de 30 a 60 inclusive; 3: más de 60.
+    public ArrayList<Pair<Receta, Integer>> filtrarPorRangoDuracion(int criterio,
+                                                                    ArrayList<Pair<Receta, Integer>> lista) throws Exception {
+        validarListaFiltro(lista);
+        if (criterio < 0 || criterio > 3) {
+            throw new Exception("El rango de duración no es válido.");
+        }
+        ArrayList<Pair<Receta, Integer>> resultado = new ArrayList<>();
+        for (Pair<Receta, Integer> par : lista) {
+            Double horas = par.getKey().getDuracion();
+            if (criterio == 0) {
+                resultado.add(par);
+            } else if (horas != null) {
+                double minutos = horas * 60;
+                if ((criterio == 1 && minutos < 30) ||
+                        (criterio == 2 && minutos >= 30 && minutos <= 60) ||
+                        (criterio == 3 && minutos > 60)) {
+                    resultado.add(par);
+                }
             }
         }
         return resultado;

@@ -9,7 +9,7 @@ public class IngredienteContado implements Serializable {
     private Ingrediente ingrediente;
 
     public IngredienteContado(Ingrediente ingrediente, String cantidad) throws Exception {
-        if (cantidad.equals("") || cantidad == null)
+        if (cantidad == null || cantidad.trim().isEmpty())
             throw new Exception("La cantidad no puede estar vacia");
         this.cantidad = cantidad;
         this.ingrediente = ingrediente;
@@ -20,7 +20,7 @@ public class IngredienteContado implements Serializable {
     }
 
     public void setCantidad(String cantidad) throws Exception {
-        if (cantidad == null || cantidad.equals(""))
+        if (cantidad == null || cantidad.trim().isEmpty())
             throw new Exception("La cantidad no puede estar vacia");
         this.cantidad = cantidad;
     }

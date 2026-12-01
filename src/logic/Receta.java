@@ -1,9 +1,7 @@
 package logic;
 
 import java.io.Serializable;
-import java.sql.SQLSyntaxErrorException;
 import java.util.List;
-import java.util.ArrayList;
 
 public class Receta implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -21,17 +19,17 @@ public class Receta implements Serializable {
     public Receta(List<Utensilio> utensilios, Integer porciones, String nombre,
                   List<IngredienteContado> ingredientes, Double duracion, Dificultad dificultad,
                   String descripcion, List<String> imagenes, List<Etiqueta> etiquetas) throws Exception {
-        if (utensilios.isEmpty())
-            throw new Exception("La lista de utensilios no puede estar vacia");
-        if (porciones == null || porciones <= 0)
+        if (utensilios == null)
+            throw new Exception("La lista de utensilios no puede ser nula");
+        if (porciones != null && porciones <= 0)
             throw new Exception("Debe haber una cantidad de porciones positiva");
-        if (nombre == null || nombre.equals(""))
+        if (nombre == null || nombre.trim().isEmpty())
             throw new Exception("El nombre no puede estar vacio");
-        if (ingredientes.isEmpty())
+        if (ingredientes == null || ingredientes.isEmpty())
             throw new Exception("La lista de ingredientes no puede estar vacia");
-        if (duracion <= 0)
+        if (duracion != null && (!Double.isFinite(duracion) || duracion <= 0))
             throw new Exception("Debe escribir una duracion positiva");
-        if (descripcion == null || descripcion.equals(""))
+        if (descripcion == null || descripcion.trim().isEmpty())
             throw new Exception("La descripcion no debe estar vacia");
         this.utensilios = utensilios;
         this.porciones = porciones;
@@ -49,7 +47,7 @@ public class Receta implements Serializable {
     }
 
     public void setDescripcion(String descripcion) throws Exception {
-        if (descripcion == null || descripcion.equals(""))
+        if (descripcion == null || descripcion.trim().isEmpty())
             throw new Exception("La descripcion no debe estar vacia");
         this.descripcion = descripcion;
     }
@@ -67,7 +65,7 @@ public class Receta implements Serializable {
     }
 
     public void setDuracion(Double duracion) throws Exception {
-        if (duracion <= 0)
+        if (duracion != null && (!Double.isFinite(duracion) || duracion <= 0))
             throw new Exception("Debe escribir una duracion positiva");
         this.duracion = duracion;
     }
@@ -93,7 +91,7 @@ public class Receta implements Serializable {
     }
 
     public void setIngredientes(List<IngredienteContado> ingredientes) throws Exception {
-        if (ingredientes.isEmpty())
+        if (ingredientes == null || ingredientes.isEmpty())
             throw new Exception("La lista de ingredientes no puede estar vacia");
         this.ingredientes = ingredientes;
     }
@@ -103,7 +101,7 @@ public class Receta implements Serializable {
     }
 
     public void setNombre(String nombre) throws Exception {
-        if (nombre == null || nombre.equals(""))
+        if (nombre == null || nombre.trim().isEmpty())
             throw new Exception("El nombre no puede estar vacio");
         this.nombre = nombre;
     }
@@ -113,7 +111,7 @@ public class Receta implements Serializable {
     }
 
     public void setPorciones(Integer porciones) throws Exception {
-        if (porciones == null || porciones <= 0)
+        if (porciones != null && porciones <= 0)
             throw new Exception("Debe haber una cantidad de porciones positiva");
         this.porciones = porciones;
     }
@@ -123,8 +121,8 @@ public class Receta implements Serializable {
     }
 
     public void setUtensilios(List<Utensilio> utensilios) throws Exception {
-        if (utensilios.isEmpty())
-            throw new Exception("La lista de utensilios no puede estar vacia");
+        if (utensilios == null)
+            throw new Exception("La lista de utensilios no puede ser nula");
         this.utensilios = utensilios;
     }
 }

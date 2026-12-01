@@ -9,7 +9,7 @@ public class Ingrediente implements Serializable {
     private Boolean disponible;
 
     public Ingrediente(String nombre) throws Exception {
-        if (nombre.equals("") || nombre == null)
+        if (nombre == null || nombre.trim().isEmpty())
             throw new Exception("Nombre no puede estar vacio");
         this.disponible = false;
         this.nombre = nombre;
@@ -28,7 +28,7 @@ public class Ingrediente implements Serializable {
     }
 
     public void setNombre(String nombre) throws Exception {
-        if (nombre.equals("") || nombre == null)
+        if (nombre == null || nombre.trim().isEmpty())
             throw new Exception("Nombre no puede estar vacio");
         this.nombre = nombre;
     }

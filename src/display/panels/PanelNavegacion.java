@@ -16,6 +16,7 @@ public class PanelNavegacion extends JPanel {
     private final PanelVerReceta panelVerReceta;
 
     private String pantallaActual = "inicio";
+    private String origenVerReceta = "recetas";
 
     public PanelNavegacion() {
 
@@ -95,6 +96,7 @@ public class PanelNavegacion extends JPanel {
                 panelEditarReceta = null;
             } else if (pantallaActual.equals("ver_receta")) {
                 panelVerReceta.putClientProperty("posReceta", null);
+                origenVerReceta = "recetas";
             }
         }
 
@@ -162,8 +164,18 @@ public class PanelNavegacion extends JPanel {
     public void abrirVerReceta(Integer posReceta) throws Exception {
         comprobarSinFormulario();
         c.obtenerReceta(posReceta); // Comprueba que la posición exista.
+        if (!"ver_receta".equals(pantallaActual)) {
+            origenVerReceta = pantallaActual;
+        }
         panelVerReceta.putClientProperty("posReceta", posReceta);
         setUpPanelNavegacion("ver_receta");
+    }
+
+    public void volverDesdeVerReceta() {
+        if (!"ver_receta".equals(pantallaActual)) {
+            throw new IllegalStateException("No se está consultando una receta.");
+        }
+        setUpPanelNavegacion(origenVerReceta);
     }
 
     private void comprobarSinFormulario() {

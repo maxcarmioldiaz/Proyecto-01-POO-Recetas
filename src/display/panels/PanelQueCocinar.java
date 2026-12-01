@@ -47,7 +47,7 @@ public class PanelQueCocinar extends JPanel {
         JPanel filtros = new JPanel(new GridLayout(2, 2, 6, 6));
         filtros.setOpaque(false);
         duracion = new ComboBox("Duración", Colores.BEIGE,
-                Arrays.asList("Todas", "0-30 min", "30-60 min", "Más de 60 min"),
+                Arrays.asList("Todas", "Menos de 30 min", "30-60 min", "Más de 60 min"),
                 Colores.ROJO_MAHOGANY, Fuentes.GENERAL_SMALL, Fuentes.GENERAL_SMALL);
         dificultad = new ComboBox("Dificultad", Colores.BEIGE,
                 Arrays.asList("Todas", "Fácil", "Medio", "Difícil", "Experto"),
@@ -111,19 +111,11 @@ public class PanelQueCocinar extends JPanel {
                 resultado = controladora.filtrarPorEtiqueta(etiquetas.getEtiquetasSeleccionadas(), resultado);
             }
 
-            int opcionDuracion = duracion.getSelectedIndex();
+            resultado = controladora.filtrarPorRangoDuracion(duracion.getSelectedIndex(), resultado);
             recetas.clear();
             modelo.clear();
             for (Pair<Receta, Integer> par : resultado) {
                 Receta receta = par.getKey();
-                Double horas = receta.getDuracion();
-                if (opcionDuracion > 0) {
-                    if (horas == null) continue;
-                    double minutos = horas * 60;
-                    if (opcionDuracion == 1 && minutos > 30) continue;
-                    if (opcionDuracion == 2 && (minutos <= 30 || minutos > 60)) continue;
-                    if (opcionDuracion == 3 && minutos <= 60) continue;
-                }
                 recetas.add(receta);
                 int faltantes = par.getValue();
                 modelo.addElement(receta.getNombre() + "  -  " +

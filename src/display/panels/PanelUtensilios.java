@@ -4,8 +4,6 @@ import display.behaviours.UtensilioBehaviour;
 import display.components.CheckBoxScrollPane;
 import display.components.Navegacion;
 
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import javax.swing.*;
 import java.awt.*;
 
@@ -44,13 +42,7 @@ public class PanelUtensilios extends JPanel {
         CheckBoxScrollPane tablaUtensilios = new CheckBoxScrollPane(
                 "Utensilios Disponibles", new UtensilioBehaviour(), beige, rojo, font, fontPequena);
         tablaUtensilios.setBorder(BorderFactory.createLineBorder(rojo));
-        
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentShown(ComponentEvent e) {
-                tablaUtensilios.actualizarElementos();
-            }
-        });
+
         add(seccionSuperior, BorderLayout.NORTH);
         add(tablaUtensilios, BorderLayout.CENTER);
     }

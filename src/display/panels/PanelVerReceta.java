@@ -25,7 +25,7 @@ public class PanelVerReceta extends JPanel {
         JPanel arriba = new JPanel(new BorderLayout());
         arriba.setOpaque(false);
         JButton volver = new JButton("←");
-        volver.addActionListener(e -> Navegacion.mostrar(this, "recetas"));
+        volver.addActionListener(e -> Navegacion.volverDesdeVerReceta(this));
         arriba.add(volver, BorderLayout.WEST);
         JLabel titulo = new JLabel("Ver receta", SwingConstants.CENTER);
         titulo.setFont(Fuentes.GENERAL);
